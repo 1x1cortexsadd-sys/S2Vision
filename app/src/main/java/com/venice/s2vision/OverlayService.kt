@@ -138,13 +138,13 @@ class OverlayService : Service() {
 
             val bmp = toBitmap(img)
             val found = Vision.detect(
-                bmp,
-                prefs.getInt("minArea", 400).toDouble(),
-                prefs.getInt("hMin", 0),
-                prefs.getInt("hMax", 180),
-                prefs.getInt("sMin", 120),
-                prefs.getInt("vMin", 90)
-            )
+    bmp,
+    prefs.getInt("minArea2", 60).toDouble(),
+    prefs.getInt("hMin2", 0),
+    prefs.getInt("hMax2", 15),
+    prefs.getInt("sMin2", 60),
+    prefs.getInt("vMin2", 60)
+)
             bmp.recycle()
             frames++
 
