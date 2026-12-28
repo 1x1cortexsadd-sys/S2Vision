@@ -26,13 +26,13 @@ object Vision {
     fun detect(bmp: Bitmap, minArea: Double, hMin: Int, hMax: Int, sMin: Int, vMin: Int): List<Box> {
         Utils.bitmapToMat(bmp, rgba)
         Imgproc.cvtColor(rgba, hsv, Imgproc.COLOR_RGB2HSV)
-        val sLo = minOf(sMin.toDouble(), 90.0)
-val vLo = minOf(vMin.toDouble(), 90.0)
+        val vWhite = maxOf(vMin.toDouble(), 170.0)
+val sWhite = maxOf(sMin.toDouble(), 0.0).coerceAtMost(60.0)
 
 Core.inRange(
     hsv,
-    Scalar(hMin.toDouble(), sLo, vLo),
-    Scalar(maxOf(hMax.toDouble(), 12.0), 255.0, 255.0),
+    Scalar(0.0, 0.0, vWhite),
+    Scalar(179.0, sWhite, 255.0),
     mask
 )
 
@@ -54,7 +54,7 @@ maskHigh.release()
         val out = ArrayList<Box>()
         for (c in contours) {
             val r = Imgproc.boundingRect(c)
-            if (r.area() >= minOf(minArea, 80.0)) {
+            if (r.area() >= minOf(minArea, 120.0)) {
                 out.add(Box(r.x.toFloat(), r.y.toFloat(), (r.x + r.width).toFloat(), (r.y + r.height).toFloat()))
             }
             c.release()
