@@ -26,12 +26,25 @@ object Vision {
     fun detect(bmp: Bitmap, minArea: Double, hMin: Int, hMax: Int, sMin: Int, vMin: Int): List<Box> {
         Utils.bitmapToMat(bmp, rgba)
         Imgproc.cvtColor(rgba, hsv, Imgproc.COLOR_RGB2HSV)
-        Core.inRange(
-            hsv,
-            Scalar(hMin.toDouble(), sMin.toDouble(), vMin.toDouble()),
-            Scalar(hMax.toDouble(), 255.0, 255.0),
-            mask
-        )
+        val sLo = minOf(sMin.toDouble(), 90.0)
+val vLo = minOf(vMin.toDouble(), 90.0)
+
+Core.inRange(
+    hsv,
+    Scalar(hMin.toDouble(), sLo, vLo),
+    Scalar(maxOf(hMax.toDouble(), 12.0), 255.0, 255.0),
+    mask
+)
+
+val maskHigh = Mat()
+Core.inRange(
+    hsv,
+    Scalar(165.0, sLo, vLo),
+    Scalar(179.0, 255.0, 255.0),
+    maskHigh
+)
+Core.bitwise_or(mask, maskHigh, mask)
+maskHigh.release()
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_CLOSE, kernel)
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, kernel)
 
@@ -41,7 +54,7 @@ object Vision {
         val out = ArrayList<Box>()
         for (c in contours) {
             val r = Imgproc.boundingRect(c)
-            if (r.area() >= minArea) {
+            if (r.area() >= minOf(minArea, 80.0)) {
                 out.add(Box(r.x.toFloat(), r.y.toFloat(), (r.x + r.width).toFloat(), (r.y + r.height).toFloat()))
             }
             c.release()
